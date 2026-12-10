@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EVERYTHING — Forum Bebas, Custom Section, Ask &amp; Jawab</title>
+    <link rel="stylesheet" href="forum.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- =====================================================================
+         1. MODAL LOGIN / REGISTER (WAJIB MASUK & BUAT USN SENDIRI - GRATIS)
+         ===================================================================== -->
+    <div id="auth-overlay" class="auth-overlay">
+        <div class="auth-box">
+            <div class="auth-header">
+                <span class="brand-badge">FREE ACCESS</span>
+                <h1>EVERYTHING<span class="dot">.</span></h1>
+                <p>Bikin post, tanya-jawab, upload gambar, bikin section private (diary) atau publik, dan atur profil namamu.</p>
+            </div>
+
+            <div class="auth-tabs">
+                <button type="button" id="tab-login" class="auth-tab active">Masuk</button>
+                <button type="button" id="tab-register" class="auth-tab">Buat Akun &amp; USN</button>
+            </div>
+
+            <form id="form-login" class="auth-form">
+                <div class="input-group">
+                    <label for="login-usn">Username (USN)</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-at"></i>
+                        <input type="text" id="login-usn" placeholder="Masukkan USN kamu..." required>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="login-pass">Password</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="login-pass" placeholder="Masukkan password..." required>
+                    </div>
+                </div>
+                <p id="login-error" class="error-msg"></p>
+                <button type="submit" class="btn-primary full-width">
+                    <i class="fa-solid fa-right-to-bracket"></i> Masuk ke Forum
+                </button>
+            </form>
+
+            <form id="form-register" class="auth-form hidden">
+                <div class="input-group">
+                    <label for="reg-name">Nama Kamu</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-id-card"></i>
+                        <input type="text" id="reg-name" placeholder="Contoh: Raka Pratama" maxlength="40" required>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="reg-usn">Buat Username (USN) Bebas</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-user-astronaut"></i>
+                        <input type="text" id="reg-usn" placeholder="Contoh: raka_lore99" maxlength="24" required>
+                    </div>
+                    <small>Unik untuk akunmu. Nama &amp; USN bisa diedit kapan saja.</small>
+                </div>
+                <div class="input-group">
+                    <label for="reg-bio">Bio Profil (Opsional)</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-sparkles"></i>
+                        <input type="text" id="reg-bio" placeholder="Contoh: Suka teori fiksi, catatan belajar &amp; diary malam" maxlength="80">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="reg-pass">Password</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-key"></i>
+                        <input type="password" id="reg-pass" placeholder="Minimal 4 karakter..." minlength="4" required>
+                    </div>
+                </div>
+                <p id="reg-error" class="error-msg"></p>
+                <button type="submit" class="btn-primary full-width">
+                    <i class="fa-solid fa-rocket"></i> Daftar Gratis &amp; Masuk
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <p><i class="fa-solid fa-shield-halved"></i> 100% Gratis. Data profil, section &amp; post tersimpan di browser ini.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         2. TOP NAVBAR
+         ===================================================================== -->
+    <header class="navbar">
+        <div class="nav-left">
+            <button id="mobile-menu-btn" class="icon-btn mobile-only" aria-label="Buka Menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <a href="#" class="logo" data-category="all">
+                <i class="fa-solid fa-infinity"></i>
+                <span>EVERYTHING</span>
+            </a>
+        </div>
+
+        <div class="nav-center">
+            <div class="search-bar">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="search-input" placeholder="Cari topik, nama, USN, pertanyaan, atau aib...">
+                <button id="clear-search" class="hidden" title="Hapus pencarian"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+        </div>
+
+        <div class="nav-right">
+            <button id="btn-open-section-modal" class="btn-secondary compact-btn" title="Buat Section Sendiri">
+                <i class="fa-solid fa-folder-plus"></i> <span>+ Section</span>
+            </button>
+            <button id="btn-open-create" class="btn-primary compact-btn">
+                <i class="fa-solid fa-plus"></i> <span>Buat Post</span>
+            </button>
+
+            <div class="user-profile-pill" id="user-profile-trigger" title="Lihat atau edit profil">
+                <div class="avatar" id="nav-avatar">U</div>
+                <div class="user-meta">
+                    <span class="display-name-nav" id="nav-display-name">Nama</span>
+                    <span class="username" id="nav-username">@guest</span>
+                </div>
+                <i class="fa-solid fa-chevron-down"></i>
+            </div>
+
+            <div id="profile-dropdown" class="profile-dropdown hidden">
+                <div class="dropdown-header">
+                    <strong id="drop-display-name">Nama User</strong>
+                    <span class="drop-usn" id="drop-username">@username</span>
+                    <p id="drop-bio">Member EVERYTHING</p>
+                </div>
+                <hr>
+                <button id="btn-edit-profile" class="dropdown-item">
+                    <i class="fa-solid fa-user-pen"></i> Edit Nama, USN &amp; Profil
+                </button>
+                <button id="btn-logout" class="dropdown-item danger">
+                    <i class="fa-solid fa-right-from-bracket"></i> Keluar (Logout)
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- =====================================================================
+         3. MAIN LAYOUT (SIDEBAR KIRI + FEED + SIDEBAR KANAN)
+         ===================================================================== -->
+    <div class="app-container">
+
+        <!-- SIDEBAR KIRI -->
+        <aside id="sidebar-left" class="sidebar-left">
+            <div class="sidebar-mobile-search mobile-only">
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="mobile-search-input" placeholder="Cari di EVERYTHING...">
+                </div>
+            </div>
+
+            <!-- Kartu Profil Singkat di Sidebar -->
+            <div class="sidebar-profile-card" id="sidebar-profile-card">
+                <div class="avatar" id="side-avatar">U</div>
+                <div class="side-profile-info">
+                    <strong id="side-display-name">Nama Kamu</strong>
+                    <span id="side-username">@usn</span>
+                </div>
+                <button id="btn-quick-edit-profile" class="mini-icon-btn" title="Edit Profil">
+                    <i class="fa-solid fa-pen"></i>
+                </button>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-title">UTAMA</div>
+                <ul class="nav-list">
+                    <li>
+                        <button class="nav-item active" data-category="all">
+                            <span class="nav-item-left"><i class="fa-solid fa-house"></i> Feed Utama (Semua)</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="nav-item" data-category="trending">
+                            <span class="nav-item-left"><i class="fa-solid fa-fire"></i> Paling Ramai</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="nav-item" data-category="ask-only">
+                            <span class="nav-item-left"><i class="fa-solid fa-circle-question"></i> Ask &amp; Jawab</span>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- SECTION BUATAN USER SENDIRI (PRIVATE DIARY & PUBLIK) -->
+            <div class="sidebar-section">
+                <div class="sidebar-title-row">
+                    <span class="sidebar-title">SECTION SAYA &amp; KOMUNITAS</span>
+                    <button id="sidebar-add-section" class="mini-plus-btn" title="Buat Section Baru">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                </div>
+                <ul class="nav-list" id="custom-sections-list"></ul>
+            </div>
+
+            <!-- SECTION: PELAJARAN -->
+            <div class="sidebar-section">
+                <div class="sidebar-title">PELAJARAN &amp; AKADEMIK</div>
+                <ul class="nav-list">
+                    <li><button class="nav-item" data-category="matematika"><span class="nav-item-left"><i class="fa-solid fa-square-root-variable"></i> Matematika &amp; Logika</span></button></li>
+                    <li><button class="nav-item" data-category="ipa-sains"><span class="nav-item-left"><i class="fa-solid fa-atom"></i> Sains (Fisika, Kimia, Bio)</span></button></li>
+                    <li><button class="nav-item" data-category="bahasa-indo"><span class="nav-item-left"><i class="fa-solid fa-book-open"></i> Bahasa Indonesia &amp; Sastra</span></button></li>
+                    <li><button class="nav-item" data-category="bahasa-inggris"><span class="nav-item-left"><i class="fa-solid fa-language"></i> Bahasa Inggris</span></button></li>
+                    <li><button class="nav-item" data-category="bahasa-asing"><span class="nav-item-left"><i class="fa-solid fa-torii-gate"></i> Bahasa Jepang / Korea / Asing</span></button></li>
+                    <li><button class="nav-item" data-category="sejarah-ips"><span class="nav-item-left"><i class="fa-solid fa-landmark"></i> Sejarah &amp; Ilmu Sosial</span></button></li>
+                    <li><button class="nav-item" data-category="coding-it"><span class="nav-item-left"><i class="fa-solid fa-code"></i> Pemrograman &amp; IT</span></button></li>
+                </ul>
+            </div>
+
+            <!-- SECTION: FIKSI & POP CULTURE -->
+            <div class="sidebar-section">
+                <div class="sidebar-title">FIKSI, WIBU &amp; GAMER</div>
+                <ul class="nav-list">
+                    <li><button class="nav-item" data-category="anime-manga"><span class="nav-item-left"><i class="fa-solid fa-tv"></i> Anime, Manga &amp; Manhwa</span></button></li>
+                    <li><button class="nav-item" data-category="game"><span class="nav-item-left"><i class="fa-solid fa-gamepad"></i> Video Game &amp; RPG</span></button></li>
+                    <li><button class="nav-item" data-category="visual-novel"><span class="nav-item-left"><i class="fa-solid fa-masks-theater"></i> Visual Novel &amp; Light Novel</span></button></li>
+                    <li><button class="nav-item" data-category="teori-lore"><span class="nav-item-left"><i class="fa-solid fa-brain"></i> Bedah Teori &amp; Lore</span></button></li>
+                </ul>
+            </div>
+
+            <!-- SECTION: KREATIF, ART & OC -->
+            <div class="sidebar-section">
+                <div class="sidebar-title">KREATIF &amp; DESAIN</div>
+                <ul class="nav-list">
+                    <li><button class="nav-item" data-category="desain-char"><span class="nav-item-left"><i class="fa-solid fa-wand-magic-sparkles"></i> Desain Karakter (OC) &amp; Lore</span></button></li>
+                    <li><button class="nav-item" data-category="art-ilustrasi"><span class="nav-item-left"><i class="fa-solid fa-palette"></i> Art, Sketsa &amp; Fanart</span></button></li>
+                    <li><button class="nav-item" data-category="fanfic-cerita"><span class="nav-item-left"><i class="fa-solid fa-feather-pointed"></i> Fanfiction &amp; Cerita Pendek</span></button></li>
+                </ul>
+            </div>
+
+            <!-- SECTION: EKONOMI & DUNIA NYATA -->
+            <div class="sidebar-section">
+                <div class="sidebar-title">EKONOMI &amp; KEHIDUPAN</div>
+                <ul class="nav-list">
+                    <li><button class="nav-item" data-category="ekonomi-bisnis"><span class="nav-item-left"><i class="fa-solid fa-chart-line"></i> Ekonomi, Bisnis &amp; Keuangan</span></button></li>
+                    <li><button class="nav-item" data-category="teknologi-gadget"><span class="nav-item-left"><i class="fa-solid fa-mobile-screen"></i> Gadget &amp; Teknologi</span></button></li>
+                </ul>
+            </div>
+
+            <!-- SECTION: BEBAS / NGELANTUR / NGOAIB -->
+            <div class="sidebar-section">
+                <div class="sidebar-title">ZONA BEBAS</div>
+                <ul class="nav-list">
+                    <li><button class="nav-item" data-category="ngoaib-curhat"><span class="nav-item-left"><i class="fa-solid fa-face-grin-tears"></i> Ngoaib, Random &amp; Curhat</span></button></li>
+                    <li><button class="nav-item" data-category="debat-opini"><span class="nav-item-left"><i class="fa-solid fa-comments"></i> Diskusi &amp; Opini Bebas</span></button></li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- KOLOM TENGAH: FEED DISKUSI -->
+        <main class="feed-main">
+            <div class="feed-header">
+                <div class="feed-header-info">
+                    <div class="title-with-pill">
+                        <h2 id="current-category-title">Feed Utama (Semua)</h2>
+                        <span id="current-section-privacy" class="privacy-pill hidden"></span>
+                    </div>
+                    <p id="current-category-desc">Bikin post, tanya-jawab, upload gambar, salin link post, atau tulis diary privatemu.</p>
+                </div>
+                <div class="feed-sort">
+                    <label for="sort-select"><i class="fa-solid fa-arrow-down-wide-short"></i></label>
+                    <select id="sort-select">
+                        <option value="newest">Terbaru</option>
+                        <option value="popular">Terpopuler (Likes)</option>
+                        <option value="most-commented">Jawaban &amp; Komentar Terbanyak</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Composer Cepat Ala Facebook -->
+            <div class="quick-post-box" id="quick-post-trigger">
+                <div class="avatar small" id="quick-avatar">U</div>
+                <input type="text" readonly placeholder="Apa yang sedang kamu pikirkan? Bikin post, Ask, upload gambar, atau diary...">
+                <div class="quick-actions-hint">
+                    <span class="hint-chip"><i class="fa-solid fa-image"></i> Foto</span>
+                    <span class="hint-chip"><i class="fa-solid fa-circle-question"></i> Ask</span>
+                </div>
+            </div>
+
+            <!-- Filter Tag Cepat -->
+            <div class="tag-filter-bar" id="tag-filter-bar">
+                <button class="tag-pill active" data-tag="all">Semua</button>
+                <button class="tag-pill" data-tag="Ask">#Ask</button>
+                <button class="tag-pill" data-tag="Diary">#Diary</button>
+                <button class="tag-pill" data-tag="Diskusi">#Diskusi</button>
+                <button class="tag-pill" data-tag="Teori">#Teori</button>
+                <button class="tag-pill" data-tag="Ngoaib">#Ngoaib</button>
+                <button class="tag-pill" data-tag="Art/OC">#Art/OC</button>
+                <button class="tag-pill" data-tag="TanyaTugas">#TanyaTugas</button>
+                <button class="tag-pill" data-tag="Ekonomi">#Ekonomi</button>
+            </div>
+
+            <!-- Daftar Postingan -->
+            <div id="threads-container" class="threads-container">
+                <div class="empty-state">
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+                    <p>Memuat feed...</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- SIDEBAR KANAN -->
+        <aside class="sidebar-right">
+            <div class="widget-card profile-widget">
+                <div class="widget-profile-top">
+                    <div class="avatar" id="widget-avatar">U</div>
+                    <div>
+                        <strong id="widget-display-name">Nama Kamu</strong>
+                        <span id="widget-username">@usn</span>
+                    </div>
+                </div>
+                <p id="widget-bio" style="margin-top: 8px;">Bio profilmu tampil di sini.</p>
+                <button id="btn-widget-edit-profile" class="btn-secondary full-width" style="margin-top: 10px;">
+                    <i class="fa-solid fa-user-pen"></i> Atur Nama &amp; Profil
+                </button>
+            </div>
+
+            <div class="widget-card">
+                <h3><i class="fa-solid fa-layer-group"></i> Section Private &amp; Publik</h3>
+                <p>Buat section <strong>Private</strong> khusus diary atau catatanmu sendiri, atau <strong>Publik</strong> agar bisa dilihat semua orang.</p>
+                <button id="widget-create-section-btn" class="btn-primary full-width" style="margin-top: 10px;">
+                    <i class="fa-solid fa-folder-plus"></i> Buat Section Baru
+                </button>
+                <div class="stats-row">
+                    <div class="stat-item">
+                        <strong id="stat-total-threads">0</strong>
+                        <span>Posts</span>
+                    </div>
+                    <div class="stat-item">
+                        <strong id="stat-total-comments">0</strong>
+                        <span>Balasan</span>
+                    </div>
+                    <div class="stat-item">
+                        <strong id="stat-total-users">1</strong>
+                        <span>Member</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="widget-card">
+                <h3><i class="fa-solid fa-fire-flame-curved"></i> Tag Populer</h3>
+                <div class="trending-tags">
+                    <span class="trend-badge">#Ask</span>
+                    <span class="trend-badge">#Diary</span>
+                    <span class="trend-badge">#TeoriEnding</span>
+                    <span class="trend-badge">#AibSekolah</span>
+                    <span class="trend-badge">#DesainOC</span>
+                    <span class="trend-badge">#MatematikaDasar</span>
+                    <span class="trend-badge">#Ekonomi</span>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- BOTTOM NAVIGATION BAR (MOBILE) -->
+    <nav class="mobile-bottom-nav mobile-only">
+        <button class="bottom-nav-btn active" data-bottom-action="feed">
+            <i class="fa-solid fa-house"></i>
+            <span>Feed</span>
+        </button>
+        <button class="bottom-nav-btn" data-bottom-action="ask">
+            <i class="fa-solid fa-circle-question"></i>
+            <span>Ask</span>
+        </button>
+        <button class="bottom-nav-btn primary-fab" data-bottom-action="post">
+            <i class="fa-solid fa-plus"></i>
+            <span>Post</span>
+        </button>
+        <button class="bottom-nav-btn" data-bottom-action="section">
+            <i class="fa-solid fa-folder-plus"></i>
+            <span>Section</span>
+        </button>
+        <button class="bottom-nav-btn" data-bottom-action="profile">
+            <i class="fa-solid fa-user"></i>
+            <span>Profil</span>
+        </button>
+    </nav>
+
+    <!-- Toast Notifikasi Copy Link -->
+    <div id="toast-notification" class="toast-notification hidden">
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="toast-message">Link berhasil disalin!</span>
+    </div>
+
+    <!-- =====================================================================
+         4. MODAL BUAT SECTION SENDIRI (PRIVATE DIARY / PUBLIK)
+         ===================================================================== -->
+    <div id="section-modal" class="modal-overlay hidden">
+        <div class="modal-box small">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-folder-plus"></i> Buat Section Baru</h3>
+                <button class="close-modal-btn" id="close-section-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form id="form-create-section" class="modal-body">
+                <div class="input-group">
+                    <label for="section-name">Nama Section</label>
+                    <input type="text" id="section-name" placeholder="Contoh: Diary Malamku, Catatan Skripsi, Worldbuilding" maxlength="36" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="section-privacy">Tipe Akses Section</label>
+                    <select id="section-privacy" required>
+                        <option value="private">Private (Khusus Diriku Sendiri — cocok buat Diary)</option>
+                        <option value="public">Publik (Bisa dilihat &amp; diisi semua member)</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="section-desc">Deskripsi Singkat</label>
+                    <textarea id="section-desc" rows="3" placeholder="Jelaskan fungsi section ini..." maxlength="140"></textarea>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" id="cancel-section-modal">Batal</button>
+                    <button type="submit" class="btn-primary">
+                        <i class="fa-solid fa-check"></i> Simpan Section
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         5. MODAL BUAT POST BARU (POST / ASK & JAWAB + UPLOAD GAMBAR + LINK)
+         ===================================================================== -->
+    <div id="create-modal" class="modal-overlay hidden">
+        <div class="modal-box large">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-pen-nib"></i> Buat Post Baru</h3>
+                <button class="close-modal-btn" id="close-create-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form id="form-create-thread" class="modal-body">
+                <div class="form-row">
+                    <div class="input-group">
+                        <label for="post-type">Mode Post</label>
+                        <select id="post-type">
+                            <option value="post">Post Diskusi / Cerita / Diary</option>
+                            <option value="ask">Ask &amp; Jawab (Tanya &amp; Butuh Jawaban)</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="post-tag">Label / Tag Utama</label>
+                        <select id="post-tag">
+                            <option value="Diskusi">#Diskusi</option>
+                            <option value="Ask">#Ask</option>
+                            <option value="Diary">#Diary</option>
+                            <option value="Teori">#Teori</option>
+                            <option value="Ngoaib">#Ngoaib</option>
+                            <option value="Art/OC">#Art/OC</option>
+                            <option value="TanyaTugas">#TanyaTugas</option>
+                            <option value="Ekonomi">#Ekonomi</option>
+                            <option value="Spoiler">#Spoiler</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="post-category">Pilih Section / Kategori</label>
+                    <select id="post-category" required></select>
+                </div>
+
+                <div class="input-group">
+                    <label for="post-title">Judul Post / Pertanyaan</label>
+                    <input type="text" id="post-title" placeholder="Tulis judul post atau pertanyaanmu..." maxlength="150" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="post-content">Isi Post / Pertanyaan / Diary</label>
+                    <textarea id="post-content" rows="5" placeholder="Tulis bebas di sini..." required></textarea>
+                </div>
+
+                <!-- Add Picture: Upload File dari HP/PC atau URL -->
+                <div class="input-group">
+                    <label>Tambah Gambar (Upload dari Galeri/HP atau Link URL)</label>
+                    <div class="image-upload-controls">
+                        <label for="post-image-file" class="btn-secondary small file-upload-label">
+                            <i class="fa-solid fa-upload"></i> Pilih Gambar
+                        </label>
+                        <input type="file" id="post-image-file" accept="image/*" class="hidden">
+                        <input type="url" id="post-image-url" placeholder="Atau tempel URL gambar (https://...)">
+                        <button type="button" id="btn-clear-image" class="mini-icon-btn hidden" title="Hapus gambar">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    <div id="image-preview-wrapper" class="image-preview-wrapper hidden">
+                        <img id="post-image-preview" src="" alt="Preview Gambar">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="post-link">Link Website / Referensi (Opsional)</label>
+                    <input type="url" id="post-link" placeholder="https://contoh-situs.com">
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" id="cancel-create-modal">Batal</button>
+                    <button type="submit" class="btn-primary">
+                        <i class="fa-solid fa-paper-plane"></i> Publikasikan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         6. MODAL DETAIL POST, COPY LINK, ASK & JAWAB, DAN KOMENTAR
+         ===================================================================== -->
+    <div id="thread-detail-modal" class="modal-overlay hidden">
+        <div class="modal-box xlarge">
+            <div class="modal-header">
+                <div class="detail-header-badges" id="detail-badges">
+                    <span class="cat-badge">Kategori</span>
+                    <span class="tag-badge">#Tag</span>
+                </div>
+                <button class="close-modal-btn" id="close-detail-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="modal-body detail-scroll-area">
+                <article id="detail-thread-content" class="detail-thread"></article>
+
+                <hr class="divider">
+
+                <section class="comments-section">
+                    <h4><i class="fa-solid fa-comments"></i> <span id="detail-replies-heading">Jawaban &amp; Komentar</span> (<span id="detail-comment-count">0</span>)</h4>
+
+                    <form id="form-add-comment" class="comment-form">
+                        <div class="avatar small" id="comment-user-avatar">U</div>
+                        <div class="comment-input-box">
+                            <textarea id="comment-input" rows="3" placeholder="Tulis jawaban atau komentarmu di sini..." required></textarea>
+                            <div class="comment-form-actions">
+                                <span class="commenting-as">Sebagai <strong id="commenting-as-name">Nama</strong> (<span id="commenting-as-usn">@user</span>)</span>
+                                <button type="submit" class="btn-primary small" id="btn-submit-comment">Kirim</button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div id="comments-list" class="comments-list"></div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         7. MODAL EDIT NAMA, USN & PROFIL
+         ===================================================================== -->
+    <div id="edit-profile-modal" class="modal-overlay hidden">
+        <div class="modal-box small">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-user-pen"></i> Edit Profil, Nama &amp; USN</h3>
+                <button class="close-modal-btn" id="close-profile-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="form-edit-profile" class="modal-body">
+                <div class="input-group">
+                    <label for="edit-name-input">Nama Kamu</label>
+                    <input type="text" id="edit-name-input" maxlength="40" required>
+                </div>
+                <div class="input-group">
+                    <label for="edit-usn-input">Username (USN)</label>
+                    <input type="text" id="edit-usn-input" maxlength="24" required>
+                </div>
+                <div class="input-group">
+                    <label for="edit-bio-input">Bio Profil</label>
+                    <textarea id="edit-bio-input" rows="3" maxlength="100" placeholder="Ceritakan sedikit tentang dirimu..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" id="cancel-profile-modal">Batal</button>
+                    <button type="submit" class="btn-primary">Simpan Profil</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="forum.js"></script>
+</body>
+</html>
